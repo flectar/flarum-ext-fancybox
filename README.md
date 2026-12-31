@@ -71,6 +71,8 @@ php flarum cache:clear
 
 If images don't open after installing or updating, clear the cache with `php flarum cache:clear` and reload the page.
 
+If carousels don't appear and you use [CLS Fix](https://github.com/ekumanov/flarum-ext-cls-fix), update it to 1.1.0 or later and turn on its **Unwrapped images** setting. By default it wraps each image in a placeholder, which keeps them from being grouped.
+
 Linked images that were posted while 3.0.0-beta.1 was installed show the raw `[img]` code inside the link. Edit and save the post to fix it.
 
 ## Development
