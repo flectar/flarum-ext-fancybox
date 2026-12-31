@@ -32,7 +32,9 @@
     display: grid;
 
     > .f-carousel__slide {
-      grid-area: 1 / 1;
+      // Not `grid-area: 1 / 1`, which Less takes for a division.
+      grid-row: 1;
+      grid-column: 1;
     }
 
     > .f-carousel__slide:not(:first-child) {
