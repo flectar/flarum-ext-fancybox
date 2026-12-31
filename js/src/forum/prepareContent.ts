@@ -168,6 +168,9 @@ function makeGallery(run: HTMLElement[]) {
 
   const gallery = document.createElement('div');
   gallery.className = 'fancybox-gallery f-carousel';
+  // The stylesheet draws the counter from these: as text, it would end up in quotes of the post.
+  gallery.dataset.page = '1';
+  gallery.dataset.pages = String(run.length);
 
   if (isParagraph) {
     // A <div> can't sit inside a <p>: split the paragraph around the gallery.

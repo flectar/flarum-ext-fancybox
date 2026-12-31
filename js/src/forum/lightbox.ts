@@ -1,5 +1,5 @@
 import type { FancyboxOptions } from '@fancyapps/ui/dist/fancybox/fancybox';
-import type { CarouselInstance } from '@fancyapps/ui/dist/carousel/carousel';
+import type { CarouselInstance, CarouselOptions } from '@fancyapps/ui/dist/carousel/carousel';
 
 type Fancyapps = typeof import('./fancyapps');
 
@@ -81,7 +81,14 @@ export function refreshCarousels() {
       // The chunk may arrive after the post has gone, or after another call started this one.
       if (!el.isConnected || carousels.has(el)) return;
 
-      carousels.set(el, Carousel(el, { infinite: false, rtl: isRtl() }, { Arrows }).init());
+      const options: Partial<CarouselOptions> = {
+        infinite: false,
+        rtl: isRtl(),
+        // The counter shows this attribute.
+        on: { change: (_carousel, page) => (el.dataset.page = String(page + 1)) },
+      };
+
+      carousels.set(el, Carousel(el, options, { Arrows }).init());
       el.classList.add('is-ready');
     });
   });

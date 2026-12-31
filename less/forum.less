@@ -15,7 +15,36 @@
 }
 
 .Post-body .fancybox-gallery {
+  // The arrows have no background by default, so they get lost against some images.
+  --f-arrow-width: 40px;
+  --f-arrow-height: 40px;
+  --f-arrow-pos: 10px;
+  --f-arrow-color: #fff;
+  --f-arrow-bg: rgba(0, 0, 0, 0.55);
+  --f-arrow-hover-bg: rgba(0, 0, 0, 0.75);
+  --f-arrow-border-radius: 50%;
+  --f-arrow-svg-stroke-width: 2.5;
+
   margin: 0 0 1em;
+
+  // The counter, e.g. "1 / 5".
+  &::after {
+    content: attr(data-page) " / " attr(data-pages);
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    z-index: 20;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 13px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    // Keeps the numbers in this order on right-to-left pages.
+    unicode-bidi: plaintext;
+    pointer-events: none;
+  }
 
   .f-carousel__slide {
     display: flex;

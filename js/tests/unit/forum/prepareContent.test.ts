@@ -136,6 +136,15 @@ describe('prepareContent: galleries', () => {
     expect(slides[1].querySelector('a[data-fancybox]')!.getAttribute('href')).toBe('http://a/2.png');
   });
 
+  it('gives the counter its numbers without adding text to the post', () => {
+    const out = prepare('<p><img src="http://a/1.png"><br>\n<img src="http://a/2.png"><br>\n<img src="http://a/3.png"></p>');
+    const gallery = out.querySelector<HTMLElement>('.fancybox-gallery')!;
+
+    expect(gallery.dataset.page).toBe('1');
+    expect(gallery.dataset.pages).toBe('3');
+    expect(out.textContent!.trim()).toBe('');
+  });
+
   it('gives each image on its own line a slide', () => {
     const out = prepare('<p><img src="http://a/1.png"><br>\n<img src="http://a/2.png"><br>\n<img src="http://a/3.png"></p>');
 
