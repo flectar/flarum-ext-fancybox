@@ -253,3 +253,43 @@ describe('prepareContent: galleries', () => {
     expect(parse(once).innerHTML).toBe(once);
   });
 });
+
+describe('prepareContent: settings', () => {
+  const two = '<p><img src="http://a/1.png" alt=""><br>\n<img src="http://a/2.png" alt=""></p>';
+
+  it('leaves consecutive images where they are when carousels are off, still opening in the lightbox', () => {
+    const out = parse(prepareContent(two, GROUP, { carousels: false }));
+
+    expect(out.querySelector('.fancybox-gallery')).toBeNull();
+    expect(out.querySelectorAll('p > a[data-fancybox]')).toHaveLength(2);
+    expect(out.querySelectorAll('br')).toHaveLength(1);
+  });
+
+  it.each(['http://a/x.gif', 'http://a/x.GIF?v=1', '/x.gif#a'])('can leave the GIF %s alone', (url) => {
+    const html = `<p><img src="${url}" alt=""></p>`;
+
+    expect(prepareContent(html, GROUP, { skipGifs: true })).toBe(html);
+    expect(prepare(html).querySelector('a[data-fancybox]')).not.toBeNull();
+  });
+
+  it('can leave a fof/upload preview of a GIF as a plain link', () => {
+    const html = `<p>${upload('http://a/x.gif', 'http://a/thumb.webp')}</p>`;
+
+    expect(prepareContent(html, GROUP, { skipGifs: true })).toBe(html);
+  });
+
+  it('only treats a URL as a GIF by its path', () => {
+    const out = parse(prepareContent('<p><img src="http://a/x.png?from=y.gif" alt=""></p>', GROUP, { skipGifs: true }));
+
+    expect(out.querySelector('a[data-fancybox]')).not.toBeNull();
+  });
+
+  it('keeps a GIF out of the carousel around it', () => {
+    const html = '<p><img src="http://a/1.png" alt=""><br><img src="http://a/2.png" alt=""><br><img src="http://a/3.gif" alt=""></p>';
+    const out = parse(prepareContent(html, GROUP, { skipGifs: true }));
+
+    expect(out.querySelectorAll('.fancybox-gallery .f-carousel__slide')).toHaveLength(2);
+    expect(out.querySelector('.fancybox-gallery img[src$=".gif"]')).toBeNull();
+    expect(out.querySelector('img[src$=".gif"]')).not.toBeNull();
+  });
+});

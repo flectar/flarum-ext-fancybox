@@ -1,11 +1,27 @@
 import { jest } from '@jest/globals';
 
-const show = jest.fn<(slides: { src: string }[], options: { startIndex: number }) => void>();
+interface Slide {
+  src: string;
+  downloadFilename?: string;
+}
+
+interface Options {
+  startIndex: number;
+  on: { initSlides(fancybox: unknown, slides: Slide[]): void };
+  Carousel: { Thumbs?: false; Toolbar: { display: { right: string[] } } };
+}
+
+const show = jest.fn<(slides: Slide[], options: Options) => void>();
 
 // The library itself needs a real browser.
 jest.unstable_mockModule('../../../src/forum/fancyapps', () => ({ Fancybox: { show } }));
 
 const { default: extendUploadsPage } = await import('../../../src/forum/uploads');
+const { default: app } = await import('flarum/forum/app');
+
+let settings: Record<string, boolean>;
+
+app.forum = { attribute: (name: string) => settings[name] } as typeof app.forum;
 
 const IMAGES = ['http://a/1.png', 'http://a/2.png', 'http://a/3.png'];
 const PDF = 'http://a/doc.pdf';
@@ -51,6 +67,7 @@ async function click(url: string, init: MouseEventInit = {}) {
 beforeEach(() => {
   show.mockClear();
   original.mockClear();
+  settings = { 'flectar-fancybox.lightbox_thumbnails': true };
 });
 
 describe("fof/upload's uploads page", () => {
@@ -64,6 +81,34 @@ describe("fof/upload's uploads page", () => {
     const [slides, options] = show.mock.calls[0];
     expect(slides.map((slide) => slide.src)).toEqual(IMAGES);
     expect(options.startIndex).toBe(1);
+  });
+
+  it('has thumbnails but no download button by default', async () => {
+    mountList({ downloadOnClick: true });
+    await click(IMAGES[0]);
+
+    const { Carousel } = show.mock.calls[0][1];
+    expect(Carousel.Thumbs).toBeUndefined();
+    expect(Carousel.Toolbar.display.right).toEqual(['autoplay', 'close']);
+  });
+
+  it('can turn the thumbnails off and the download button on', async () => {
+    settings = { 'flectar-fancybox.lightbox_thumbnails': false, 'flectar-fancybox.download': true };
+    mountList({ downloadOnClick: true });
+    await click(IMAGES[0]);
+
+    const { Carousel } = show.mock.calls[0][1];
+    expect(Carousel.Thumbs).toBe(false);
+    expect(Carousel.Toolbar.display.right).toEqual(['download', 'autoplay', 'close']);
+  });
+
+  it('names downloads after the file rather than its whole URL', async () => {
+    mountList({ downloadOnClick: true });
+    await click(IMAGES[0]);
+
+    const slides: Slide[] = [{ src: 'http://a/b/photo.png?v=1' }, { src: 'http://a/' }];
+    show.mock.calls[0][1].on.initSlides(null, slides);
+    expect(slides.map((slide) => slide.downloadFilename)).toEqual(['photo.png', undefined]);
   });
 
   it('leaves files that are not images to fof/upload', async () => {

@@ -1,7 +1,7 @@
-import app from 'flarum/forum/app';
 import type { FancyboxOptions } from '@fancyapps/ui/dist/fancybox/fancybox';
 import type { CarouselInstance, CarouselOptions } from '@fancyapps/ui/dist/carousel/carousel';
 import type { ThumbsOptions } from '@fancyapps/ui/dist/carousel/carousel.thumbs';
+import setting from './setting';
 
 type Fancyapps = typeof import('./fancyapps');
 
@@ -20,19 +20,28 @@ function isRtl(): boolean {
   return document.documentElement.dir === 'rtl';
 }
 
+/** The file name in a URL. Fancyapps would otherwise name a download after the whole URL. */
+function fileName(url = ''): string | undefined {
+  return url.split(/[?#]/)[0].split('/').pop() || undefined;
+}
+
 function lightboxOptions(startIndex: number): Partial<FancyboxOptions> {
   return {
     startIndex,
     Hash: false,
     dragToClose: true,
+    on: {
+      initSlides: (_fancybox, slides) => slides.forEach((slide) => (slide.downloadFilename ??= fileName(slide.src))),
+    },
     Carousel: {
       infinite: false,
       rtl: isRtl(),
+      ...(!setting('lightbox_thumbnails') && { Thumbs: false }),
       Toolbar: {
         display: {
           left: ['counter'],
           middle: ['zoomIn', 'zoomOut', 'toggle1to1', 'rotateCCW', 'rotateCW', 'flipX', 'flipY'],
-          right: ['autoplay', 'close'],
+          right: [...(setting('download') ? ['download'] : []), 'autoplay', 'close'],
         },
       },
     },
@@ -103,7 +112,9 @@ export function refreshCarousels() {
   const pending = Array.from(document.querySelectorAll<HTMLElement>('.fancybox-gallery')).filter((el) => !carousels.has(el));
   if (!pending.length) return;
 
-  const thumbnails = !!app.forum.attribute('flectar-fancybox.thumbnails');
+  const thumbnails = setting('thumbnails');
+
+  if (setting('counter')) pending.forEach((el) => el.classList.add('fancybox-gallery--counter'));
 
   // Before the library has loaded, so that the space for them is there from the start.
   if (thumbnails) pending.forEach((el) => el.classList.add('fancybox-gallery--thumbnails'));
