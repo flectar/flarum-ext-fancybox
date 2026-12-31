@@ -13,20 +13,29 @@ function load(): Promise<Fancyapps> {
   }));
 }
 
-const fancyboxOptions: Partial<FancyboxOptions> = {
-  Hash: false,
-  dragToClose: true,
-  Carousel: {
-    infinite: false,
-    Toolbar: {
-      display: {
-        left: ['counter'],
-        middle: ['zoomIn', 'zoomOut', 'toggle1to1', 'rotateCCW', 'rotateCW', 'flipX', 'flipY'],
-        right: ['autoplay', 'close'],
+/** Fancyapps doesn't read the page's direction itself. */
+function isRtl(): boolean {
+  return document.documentElement.dir === 'rtl';
+}
+
+function lightboxOptions(startIndex: number): Partial<FancyboxOptions> {
+  return {
+    startIndex,
+    Hash: false,
+    dragToClose: true,
+    Carousel: {
+      infinite: false,
+      rtl: isRtl(),
+      Toolbar: {
+        display: {
+          left: ['counter'],
+          middle: ['zoomIn', 'zoomOut', 'toggle1to1', 'rotateCCW', 'rotateCW', 'flipX', 'flipY'],
+          right: ['autoplay', 'close'],
+        },
       },
     },
-  },
-};
+  };
+}
 
 /**
  * Open the lightbox when a trigger is clicked, paging through every trigger in
@@ -47,7 +56,7 @@ export function listenForClicks() {
     const group = Array.from(document.querySelectorAll<HTMLElement>(`.Post-body a[data-fancybox="${CSS.escape(trigger.dataset.fancybox!)}"]`));
 
     load().then(
-      ({ Fancybox }) => Fancybox.fromNodes(group, { ...fancyboxOptions, startIndex: group.indexOf(trigger) }),
+      ({ Fancybox }) => Fancybox.fromNodes(group, lightboxOptions(group.indexOf(trigger))),
       () => window.open((trigger as HTMLAnchorElement).href, '_blank', 'noopener')
     );
   });
@@ -72,7 +81,7 @@ export function refreshCarousels() {
       // The chunk may arrive after the post has gone, or after another call started this one.
       if (!el.isConnected || carousels.has(el)) return;
 
-      carousels.set(el, Carousel(el, { infinite: false }, { Arrows }).init());
+      carousels.set(el, Carousel(el, { infinite: false, rtl: isRtl() }, { Arrows }).init());
       el.classList.add('is-ready');
     });
   });

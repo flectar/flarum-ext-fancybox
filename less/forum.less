@@ -9,6 +9,11 @@
   cursor: zoom-in;
 }
 
+// On right-to-left pages the toolbar is mirrored, but "1 / 5" shouldn't turn into "5 / 1".
+.fancybox__container .f-counter {
+  direction: ltr;
+}
+
 .Post-body .fancybox-gallery {
   margin: 0 0 1em;
 
