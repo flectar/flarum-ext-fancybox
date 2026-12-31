@@ -46,8 +46,8 @@
                 "typescript": true,
                 "bundlewatch": false,
                 "backendTesting": false,
-                "admin": false,
-                "locale": false
+                "admin": true,
+                "locale": true
             }
         }
     },

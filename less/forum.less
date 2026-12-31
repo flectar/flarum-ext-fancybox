@@ -57,6 +57,32 @@
     justify-content: center;
   }
 
+  &--thumbnails {
+    --f-thumb-width: 80px;
+    --f-thumb-height: 60px;
+    --f-thumb-opacity: 0.6;
+    --f-thumb-hover-opacity: 1;
+    --f-thumb-selected-shadow: inset 0 0 0 2px var(--primary-color);
+    --f-thumb-focus-shadow: inset 0 0 0 2px var(--primary-color);
+    --f-thumbs-padding-x: 0px;
+    --thumbnails-height: calc(var(--f-thumb-height) + var(--f-thumbs-padding-y) * 2);
+
+    // Keep their space until the library has loaded.
+    &:not(.is-ready) {
+      padding-bottom: var(--thumbnails-height);
+    }
+
+    // Centre the arrows on the image, not on the image and thumbnails together.
+    > .f-button.is-arrow {
+      top: calc(~"50% - var(--thumbnails-height) / 2");
+    }
+
+    .f-thumbs__slide button {
+      background-position: center;
+      background-size: cover;
+    }
+  }
+
   img {
     // Auto sizes let both limits apply without distorting images that carry width/height attributes (e.g. fof/upload's).
     width: auto;

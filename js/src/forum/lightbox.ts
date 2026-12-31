@@ -1,5 +1,7 @@
+import app from 'flarum/forum/app';
 import type { FancyboxOptions } from '@fancyapps/ui/dist/fancybox/fancybox';
 import type { CarouselInstance, CarouselOptions } from '@fancyapps/ui/dist/carousel/carousel';
+import type { ThumbsOptions } from '@fancyapps/ui/dist/carousel/carousel.thumbs';
 
 type Fancyapps = typeof import('./fancyapps');
 
@@ -72,6 +74,21 @@ export function listenForClicks() {
   });
 }
 
+/** Make a URL safe for the thumbnail template: it goes in an HTML attribute, and from there in a quoted CSS `url()`. */
+function templateUrl(url: string): string {
+  return url.replace(/['"<>\\]/g, (char) => `%${char.charCodeAt(0).toString(16)}`).replace(/&/g, '&amp;');
+}
+
+function thumbnailOptions(gallery: HTMLElement): Partial<ThumbsOptions> {
+  return {
+    type: 'classic',
+    // It would otherwise go after the gallery, but Mithril counts the nodes at the top level of a post.
+    parentEl: gallery,
+    // A background rather than an <img>, which would end up in quotes of the post, next to the image itself.
+    thumbTpl: `<button type="button" aria-label="{{page}} / ${gallery.dataset.pages}" data-lazy-bg="{{src}}"></button>`,
+  };
+}
+
 const carousels = new Map<HTMLElement, CarouselInstance>();
 
 /** Start any carousels that have appeared on the page, and stop any that have gone. */
@@ -86,7 +103,12 @@ export function refreshCarousels() {
   const pending = Array.from(document.querySelectorAll<HTMLElement>('.fancybox-gallery')).filter((el) => !carousels.has(el));
   if (!pending.length) return;
 
-  load().then(({ Carousel, Arrows }) => {
+  const thumbnails = !!app.forum.attribute('flectar-fancybox.thumbnails');
+
+  // Before the library has loaded, so that the space for them is there from the start.
+  if (thumbnails) pending.forEach((el) => el.classList.add('fancybox-gallery--thumbnails'));
+
+  load().then(({ Carousel, Arrows, Thumbs }) => {
     pending.forEach((el) => {
       // The chunk may arrive after the post has gone, or after another call started this one.
       if (!el.isConnected || carousels.has(el)) return;
@@ -98,7 +120,15 @@ export function refreshCarousels() {
         on: { change: (_carousel, page) => (el.dataset.page = String(page + 1)) },
       };
 
-      carousels.set(el, Carousel(el, options, { Arrows }).init());
+      if (thumbnails) {
+        options.Thumbs = thumbnailOptions(el);
+
+        el.querySelectorAll<HTMLElement>('.f-carousel__slide').forEach((slide) => {
+          slide.dataset.thumbSrc = templateUrl(slide.querySelector('img')!.src);
+        });
+      }
+
+      carousels.set(el, Carousel(el, options, thumbnails ? { Arrows, Thumbs } : { Arrows }).init());
       el.classList.add('is-ready');
     });
   });

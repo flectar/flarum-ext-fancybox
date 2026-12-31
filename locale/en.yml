@@ -1,0 +1,5 @@
+flectar-fancybox:
+  admin:
+    settings:
+      thumbnails_label: Show thumbnails below carousels
+      thumbnails_help: Adds a row of small previews under each carousel in a post, so readers can see what else is in it and jump to an image.
