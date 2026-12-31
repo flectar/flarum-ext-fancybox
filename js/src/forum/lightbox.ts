@@ -37,6 +37,19 @@ function lightboxOptions(startIndex: number): Partial<FancyboxOptions> {
   };
 }
 
+/** Load the library and open the lightbox, or just the image at `url` if the library can't be loaded. */
+export function openLightbox(open: (fancybox: Fancyapps['Fancybox'], options: Partial<FancyboxOptions>) => void, startIndex: number, url: string) {
+  load().then(
+    ({ Fancybox }) => open(Fancybox, lightboxOptions(startIndex)),
+    () => window.open(url, '_blank', 'noopener')
+  );
+}
+
+/** Whether a click is an ordinary one, not one for the browser to handle, e.g. by opening a new tab. */
+export function isPlainClick(e: MouseEvent): boolean {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
+
 /**
  * Open the lightbox when a trigger is clicked, paging through every trigger in
  * the same group (the same post). One delegated listener covers every post,
@@ -44,21 +57,18 @@ function lightboxOptions(startIndex: number): Partial<FancyboxOptions> {
  */
 export function listenForClicks() {
   document.addEventListener('click', (e: MouseEvent) => {
-    // Let the browser handle new-tab clicks; a drag in a carousel cancels its own click.
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // A drag in a carousel cancels its own click.
+    if (e.defaultPrevented || !isPlainClick(e)) return;
 
     // Only post content: a theme or another extension may use `data-fancybox` for its own lightbox.
-    const trigger = (e.target as Element | null)?.closest<HTMLElement>('.Post-body a[data-fancybox]');
+    const trigger = (e.target as Element | null)?.closest<HTMLAnchorElement>('.Post-body a[data-fancybox]');
     if (!trigger) return;
 
     e.preventDefault();
 
     const group = Array.from(document.querySelectorAll<HTMLElement>(`.Post-body a[data-fancybox="${CSS.escape(trigger.dataset.fancybox!)}"]`));
 
-    load().then(
-      ({ Fancybox }) => Fancybox.fromNodes(group, lightboxOptions(group.indexOf(trigger))),
-      () => window.open((trigger as HTMLAnchorElement).href, '_blank', 'noopener')
-    );
+    openLightbox((fancybox, options) => fancybox.fromNodes(group, options), group.indexOf(trigger), trigger.href);
   });
 }
 

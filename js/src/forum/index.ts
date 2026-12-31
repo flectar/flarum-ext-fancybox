@@ -3,6 +3,7 @@ import { extend, override } from 'flarum/common/extend';
 import Comment from 'flarum/forum/components/Comment';
 import prepareContent from './prepareContent';
 import { listenForClicks, refreshCarousels } from './lightbox';
+import extendUploadsPage from './uploads';
 
 /** The prepared HTML for each comment, so it is only rebuilt when the post content changes. */
 const prepared = new WeakMap<Comment, { source: string; html: string; group: string }>();
@@ -44,4 +45,6 @@ app.initializers.add('flectar/flarum-fancybox', () => {
   extend(Comment.prototype, 'onremove', () => setTimeout(refreshCarousels));
 
   listenForClicks();
+
+  extendUploadsPage();
 });

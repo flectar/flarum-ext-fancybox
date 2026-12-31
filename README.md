@@ -11,7 +11,7 @@ Opens images in posts in a touch-friendly, zoomable [Fancybox](https://fancyapps
 - Every image in a post opens in the lightbox, and you can page through all of the post's images from there.
 - Two or more images on consecutive lines become a carousel with arrows and an image counter, including inside quotes, lists and tables.
 - The toolbar has zoom, actual size, rotate, flip and a slideshow.
-- [fof/upload](https://github.com/FriendsOfFlarum/upload) image previews keep their thumbnail in the post and open the original file in the lightbox.
+- [fof/upload](https://github.com/FriendsOfFlarum/upload) image previews keep their thumbnail in the post and open the original file in the lightbox. Images on a user's uploads page open in it too.
 - Carousels and the lightbox follow the page's direction on right-to-left forums.
 - Fancyapps UI is only downloaded when it's needed: when a carousel appears or an image is clicked.
 - Nothing changes on the server: posts are prepared in the browser, so existing posts work without re-rendering.
