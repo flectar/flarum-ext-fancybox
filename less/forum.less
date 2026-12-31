@@ -9,13 +9,78 @@
   cursor: zoom-in;
 }
 
+// On right-to-left pages the toolbar is mirrored, but "1 / 5" shouldn't turn into "5 / 1".
+.fancybox__container .f-counter {
+  direction: ltr;
+}
+
+// fof/upload's page of a user's uploads.
+.UserPage .fof-upload-file-list .fof-file-image-preview {
+  cursor: zoom-in;
+}
+
 .Post-body .fancybox-gallery {
+  // The arrows have no background by default, so they get lost against some images.
+  --f-arrow-width: 40px;
+  --f-arrow-height: 40px;
+  --f-arrow-pos: 10px;
+  --f-arrow-color: #fff;
+  --f-arrow-bg: rgba(0, 0, 0, 0.55);
+  --f-arrow-hover-bg: rgba(0, 0, 0, 0.75);
+  --f-arrow-border-radius: 50%;
+  --f-arrow-svg-stroke-width: 2.5;
+
   margin: 0 0 1em;
+
+  // The counter, e.g. "1 / 5".
+  &--counter::after {
+    content: attr(data-page) " / " attr(data-pages);
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    z-index: 20;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 13px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    // Keeps the numbers in this order on right-to-left pages.
+    unicode-bidi: plaintext;
+    pointer-events: none;
+  }
 
   .f-carousel__slide {
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  &--thumbnails {
+    --f-thumb-width: 80px;
+    --f-thumb-height: 60px;
+    --f-thumb-opacity: 0.6;
+    --f-thumb-hover-opacity: 1;
+    --f-thumb-selected-shadow: inset 0 0 0 2px var(--primary-color);
+    --f-thumb-focus-shadow: inset 0 0 0 2px var(--primary-color);
+    --f-thumbs-padding-x: 0px;
+    --thumbnails-height: calc(var(--f-thumb-height) + var(--f-thumbs-padding-y) * 2);
+
+    // Keep their space until the library has loaded.
+    &:not(.is-ready) {
+      padding-bottom: var(--thumbnails-height);
+    }
+
+    // Centre the arrows on the image, not on the image and thumbnails together.
+    > .f-button.is-arrow {
+      top: calc(~"50% - var(--thumbnails-height) / 2");
+    }
+
+    .f-thumbs__slide button {
+      background-position: center;
+      background-size: cover;
+    }
   }
 
   img {
@@ -32,7 +97,9 @@
     display: grid;
 
     > .f-carousel__slide {
-      grid-area: 1 / 1;
+      // Not `grid-area: 1 / 1`, which Less takes for a division.
+      grid-row: 1;
+      grid-column: 1;
     }
 
     > .f-carousel__slide:not(:first-child) {

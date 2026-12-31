@@ -7,6 +7,9 @@ const UPLOAD_PREVIEW_LINK = 'a.FoFUpload--Upl-Image-Preview-Link';
 /** Only web URLs become links; anything else (`javascript:`, `data:`) stays a plain image. */
 const WEB_URL = /^(https?:|\/)/i;
 
+/** A URL whose path ends in `.gif`. */
+const GIF_URL = /^[^?#]+\.gif(?:[?#]|$)/i;
+
 /** Containers a block-level gallery may sit in directly; anywhere else it would be invalid HTML. */
 const FLOW_CONTAINERS = new Set(['DIV', 'BLOCKQUOTE', 'LI', 'TD', 'TH', 'DD', 'DETAILS', 'SECTION', 'ARTICLE', 'ASIDE', 'FIGURE']);
 
@@ -21,6 +24,13 @@ const OPTED_OUT = '[data-fancybox-ignore], [data-fancybox-ignore] *';
  * - Flamoji's custom emoji (`<span class="flamoji"><img></span>`) are inline text, like core's `img.emoji`.
  */
 const PLAIN_IMAGE_CONTAINERS = 'a, span.spoiler, span.flamoji';
+
+export interface PrepareOptions {
+  /** Turn images on consecutive lines into a carousel. */
+  carousels?: boolean;
+  /** Leave GIFs as they are. */
+  skipGifs?: boolean;
+}
 
 /**
  * Prepare rendered post HTML for the lightbox:
@@ -37,17 +47,19 @@ const PLAIN_IMAGE_CONTAINERS = 'a, span.spoiler, span.flamoji';
  * This works on the HTML string rather than the live DOM so that Mithril, which
  * renders the result with m.trust(), keeps track of every node.
  */
-export default function prepareContent(html: string, group: string): string {
+export default function prepareContent(html: string, group: string, { carousels = true, skipGifs = false }: PrepareOptions = {}): string {
   if (!html || !html.includes('<img')) return html;
 
   const template = document.createElement('template');
   template.innerHTML = html;
   const root = template.content;
 
+  const canOpen = (url: string | null): url is string => !!url && WEB_URL.test(url) && !(skipGifs && GIF_URL.test(url));
+
   let found = false;
 
   root.querySelectorAll<HTMLAnchorElement>(UPLOAD_PREVIEW_LINK).forEach((link) => {
-    if (!WEB_URL.test(link.getAttribute('href') || '') || link.matches(OPTED_OUT)) return;
+    if (!canOpen(link.getAttribute('href')) || link.matches(OPTED_OUT)) return;
 
     markTrigger(link, group);
     found = true;
@@ -56,7 +68,7 @@ export default function prepareContent(html: string, group: string): string {
   root.querySelectorAll('img').forEach((img) => {
     const src = img.getAttribute('src');
 
-    if (!src || !WEB_URL.test(src) || img.classList.contains('emoji') || img.matches(OPTED_OUT) || img.closest(PLAIN_IMAGE_CONTAINERS)) return;
+    if (!canOpen(src) || img.classList.contains('emoji') || img.matches(OPTED_OUT) || img.closest(PLAIN_IMAGE_CONTAINERS)) return;
 
     const link = document.createElement('a');
     link.setAttribute('href', src);
@@ -67,6 +79,7 @@ export default function prepareContent(html: string, group: string): string {
   });
 
   if (!found) return html;
+  if (!carousels) return template.innerHTML;
 
   const triggers = Array.from(root.querySelectorAll<HTMLElement>('a[data-fancybox]'));
   const grouped = new Set<HTMLElement>();
@@ -168,6 +181,9 @@ function makeGallery(run: HTMLElement[]) {
 
   const gallery = document.createElement('div');
   gallery.className = 'fancybox-gallery f-carousel';
+  // The stylesheet draws the counter from these: as text, it would end up in quotes of the post.
+  gallery.dataset.page = '1';
+  gallery.dataset.pages = String(run.length);
 
   if (isParagraph) {
     // A <div> can't sit inside a <p>: split the paragraph around the gallery.

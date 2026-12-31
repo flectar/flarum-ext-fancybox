@@ -3,6 +3,8 @@ import { extend, override } from 'flarum/common/extend';
 import Comment from 'flarum/forum/components/Comment';
 import prepareContent from './prepareContent';
 import { listenForClicks, refreshCarousels } from './lightbox';
+import setting from './setting';
+import extendUploadsPage from './uploads';
 
 /** The prepared HTML for each comment, so it is only rebuilt when the post content changes. */
 const prepared = new WeakMap<Comment, { source: string; html: string; group: string }>();
@@ -22,7 +24,7 @@ app.initializers.add('flectar/flarum-fancybox', () => {
         let html = source;
 
         try {
-          html = prepareContent(source, group);
+          html = prepareContent(source, group, { carousels: setting('carousels'), skipGifs: setting('skip_gifs') });
         } catch (error) {
           // override() swallows errors and would render an empty post, so fall back to the original content.
           console.error(error);
@@ -44,4 +46,6 @@ app.initializers.add('flectar/flarum-fancybox', () => {
   extend(Comment.prototype, 'onremove', () => setTimeout(refreshCarousels));
 
   listenForClicks();
+
+  extendUploadsPage();
 });
