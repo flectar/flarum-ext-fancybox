@@ -2,7 +2,7 @@
 
 [![Latest Stable Version](https://poser.pugx.org/flectar/flarum-fancybox/v)](https://packagist.org/packages/flectar/flarum-fancybox) [![Total Downloads](https://poser.pugx.org/flectar/flarum-fancybox/downloads)](https://packagist.org/packages/flectar/flarum-fancybox) [![License](https://poser.pugx.org/flectar/flarum-fancybox/license)](https://packagist.org/packages/flectar/flarum-fancybox)
 
-![Screenshot](https://github.com/iamdarkle/assets/blob/main/flarum/fancybox/msedge_RSzIbACInH.gif?raw=true)
+![A carousel in a post, with arrows, a counter and thumbnails, opening in the lightbox](https://raw.githubusercontent.com/flectar/flarum-ext-fancybox/2.x/.github/images/demo.webp)
 
 Opens images in posts in a touch-friendly, zoomable [Fancybox](https://fancyapps.com/fancybox/) lightbox, and shows consecutive images as a swipeable carousel.
 
@@ -10,12 +10,14 @@ Opens images in posts in a touch-friendly, zoomable [Fancybox](https://fancyapps
 
 - Every image in a post opens in the lightbox, and you can page through all of the post's images from there.
 - Two or more images on consecutive lines become a carousel with arrows and an image counter, including inside quotes, lists and tables.
-- Carousels can show a row of thumbnails below the image. Turn it on in the extension's settings.
-- The toolbar has zoom, actual size, rotate, flip and a slideshow.
+- Carousels can show a row of thumbnails below the image.
+- The lightbox has thumbnails, zoom, actual size, rotate, flip, a slideshow and an optional download button.
 - [fof/upload](https://github.com/FriendsOfFlarum/upload) image previews keep their thumbnail in the post and open the original file in the lightbox. Images on a user's uploads page open in it too.
 - Carousels and the lightbox follow the page's direction on right-to-left forums.
 - Fancyapps UI is only downloaded when it's needed: when a carousel appears or an image is clicked.
 - Nothing changes on the server: posts are prepared in the browser, so existing posts work without re-rendering.
+
+![The lightbox, with its toolbar and thumbnails](https://raw.githubusercontent.com/flectar/flarum-ext-fancybox/2.x/.github/images/lightbox.webp)
 
 ## Compatibility
 
@@ -33,7 +35,20 @@ composer require flectar/flarum-fancybox:"^3.0"
 php flarum cache:clear
 ```
 
-Then enable **Fancybox** in the admin dashboard. It works without any setup. The one setting, **Show thumbnails below carousels**, is off by default.
+Then enable **Fancybox** in the admin dashboard. It works without any setup.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Show consecutive images as a carousel | On | When off, images in posts stay one below the other. They still open in the lightbox. |
+| Show an image counter on carousels | On | Shows e.g. "1 / 5" in the corner. |
+| Show thumbnails below carousels | Off | Adds a row of previews to click or swipe through. |
+| Show thumbnails in the lightbox | On | Adds a row of previews at the bottom of the lightbox. |
+| Show a download button in the lightbox | Off | Images hosted on other sites open in a new tab instead. |
+| Leave GIFs out | Off | GIFs in posts play where they are, outside the lightbox and carousels. |
+
+![The extension's settings page](https://raw.githubusercontent.com/flectar/flarum-ext-fancybox/2.x/.github/images/settings.webp)
 
 ## Usage
 
